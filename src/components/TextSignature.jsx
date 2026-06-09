@@ -30,7 +30,7 @@ const FONT_GROUPS = [
  * 输入文字 + 选择字体 → 渲染到 Canvas
  */
 const TextSignature = forwardRef(function TextSignature(
-  { color = '#000000' },
+  { color = '#000000', onContentChange },
   ref
 ) {
   const [text, setText] = useState('');
@@ -46,6 +46,11 @@ const TextSignature = forwardRef(function TextSignature(
   useEffect(() => {
     document.fonts.ready.then(() => setFontsLoaded(true));
   }, []);
+
+  // 通知父组件内容变化
+  useEffect(() => {
+    onContentChange?.(text.trim().length > 0);
+  }, [text, onContentChange]);
 
   // 初始化 Canvas 尺寸
   useEffect(() => {

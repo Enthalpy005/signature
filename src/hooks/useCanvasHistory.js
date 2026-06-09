@@ -61,5 +61,8 @@ export function useCanvasHistory(maxSnapshots = 50) {
   const canUndo = historyIndex >= 0;
   const canRedo = historyIndex < historyRef.current.length - 1;
 
-  return { pushSnapshot, undo, redo, clear, canUndo, canRedo, historyRef };
+  // 画布是否有内容（有可撤销的历史快照即表示有内容）
+  const hasContent = historyIndex >= 0;
+
+  return { pushSnapshot, undo, redo, clear, canUndo, canRedo, hasContent, historyRef };
 }

@@ -10,6 +10,7 @@ function App() {
   const [mode, setMode] = useState('draw');
   const [color, setColor] = useState('#000000');
   const [strokeWidth, setStrokeWidth] = useState(3);
+  const [hasTextContent, setHasTextContent] = useState(false);
 
   // Canvas refs
   const drawCanvasRef = useRef(null);
@@ -19,7 +20,10 @@ function App() {
   const activeCanvasRef = mode === 'draw' ? drawCanvasRef : textCanvasRef;
 
   // 手写历史管理
-  const { pushSnapshot, undo, redo, clear, canUndo, canRedo } = useCanvasHistory();
+  const { pushSnapshot, undo, redo, clear, canUndo, canRedo, hasContent: hasDrawContent } = useCanvasHistory();
+
+  // 是否有内容：手写模式看历史快照，文字模式看输入
+  const isEmpty = mode === 'draw' ? !hasDrawContent : !hasTextContent;
 
   // 笔画结束时保存快照
   const handleStrokeEnd = useCallback((canvas) => {
@@ -105,13 +109,14 @@ function App() {
               <TextSignature
                 ref={textCanvasRef}
                 color={color}
+                onContentChange={setHasTextContent}
               />
             </div>
           )}
         </div>
 
         {/* 预览 + 导出 */}
-        <PreviewPanel canvasRef={activeCanvasRef} />
+        <PreviewPanel canvasRef={activeCanvasRef} disabled={isEmpty} />
       </div>
     </div>
   );
